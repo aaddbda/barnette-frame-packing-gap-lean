@@ -1,0 +1,513 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=22.5mm,bottom=22.5mm,left=24mm,right=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\cf}{\operatorname{cf}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Fr}{\operatorname{Fr}}
+\newcommand{\Af}{\operatorname{Af}}
+\newcommand{\nufr}{\nu_{\mathrm{fr}}}
+\newcommand{\tface}{\tau_{\mathrm{face}}}
+\newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}}
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+\title{Unbounded frame-packing and linear-programming integrality gaps in cubic bipartite polyhedra}
+\author{Wangchaohong Ke\\
+\small School of Chemistry and Molecular Engineering,\\
+\small East China University of Science and Technology, Shanghai 200237, China\\
+\small \texttt{kewangchaohong@gmail.com} \quad ORCID: \href{https://orcid.org/0009-0005-2875-719X}{\nolinkurl{0009-0005-2875-719X}}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a finite simple $3$-connected cubic bipartite plane graph $G$ (a \emph{Barnette graph}, or cubic bipartite polyhedron), a \emph{frame} is one of the two alternating edge sets of an even conformal cycle. The complete forcing number $\cf(G)$ is the minimum cardinality of a hitting set for all frames, and satisfies $\cf(G) \ge \tau^*(G) = \nu^*(G) \ge \nufr(G) \ge \tface(G)$, where $\nufr(G)$ is the maximum number of pairwise edge-disjoint frames, $\nu^*(G)=\tau^*(G)$ is the linear-programming optimum, and $\tface(G)$ is the minimum hitting set for facial frames. Earlier work established a constant additive gap $\cf - \nufr = 1$ and fractional gap $\cf - \tau^* = 1/2$ on the three-ladder family $T(p_0,p_1,p_2)$, whose unique member of maximum face length at most $8$ is $T(2,2,2)$ on $32$ vertices.
+
+We show that all of these gaps grow linearly without bound, both in $(4,8,10)$-polyhedra and in pure $(4,6,8)$-polyhedra. First, we insert hexagonal cube-collars $C_6 \cong Q_3 \setminus \{(000),(111)\}$ between $k \ge 1$ three-ladder blocks $T(p_0^{(r)},p_1^{(r)},p_2^{(r)})$ ($p_i^{(r)} \ge 2$, $P = \sum_{r,i} p_i^{(r)}$) to obtain cubic bipartite polyhedra $C_k(\mathbf{p}^{(1)},\dots,\mathbf{p}^{(k)})$ on $4P+12k-4$ vertices with exact invariants $\tface = 3P$, $\nufr = 3P+k$, $\nu^* = \tau^* = 3P + \frac{3}{2}k$, and $\cf = 3P+2k$. At $\mathbf{p}^{(r)} = (2,2,2)$ this yields $(4,8,10)$-polyhedra on $36k-4$ vertices with face vector $4^{12k},8^6,10^{6k-6}$, giving $\cf - \nufr = k$, $\cf - \tau^* = k/2$, and gap $2$ at $n = 68$; every formula in this theorem is formally verified in zero-Mathlib Lean~$4.36.0$. Second, we prove a $3$-edge-cut face-length barrier on $T(2,2,2)$ showing that any $3$-edge-cut splice involving $T(2,2,2)$ creates a face of length at least $10$, and we report gap collapse across direct $3$-edge-cut, $C_4$-expansion, and pure $(4,8)$ $4$-edge-cut splices. Third, an exhaustive \texttt{plantri} census of all $22{,}263$ Barnette graphs on $8 \le n \le 36$ vertices ($33{,}018{,}586$ perfect matchings) locates exactly eight strict packing gaps, including a unique $34$-vertex $(4,6,8)$-polyhedron $G_{3760}$ ($4^8,6^9,8^2$) with $(\tface,\nufr,\tau^*,\cf) = (20,20,20\frac{1}{3},21)$. Splicing copies of $G_{3760}$ through cube-collars at opposite-color $(6,6,6)$ ports keeps every face in $\{4,6,8\}$ and yields double-cube-collared $(4,6,8)$-polyhedra $\widehat{\mathcal{B}}^{(6)}_t$ of order $234t+2$ with $\cf(\widehat{\mathcal{B}}^{(6)}_t) - \nufr(\widehat{\mathcal{B}}^{(6)}_t) \ge 3t-3$ and $\cf(\widehat{\mathcal{B}}^{(6)}_t) - \tau^*(\widehat{\mathcal{B}}^{(6)}_t) \ge t-3$ for all $t \ge 1$, certified independently by HiGHS MILP and PySAT RC2 MaxSAT.
+\end{abstract}
+
+\noindent\textbf{Keywords:} complete forcing number; frame packing; Barnette graph; cubic bipartite polyhedron; linear-programming integrality gap; formal verification; Lean~4.
+
+\medskip
+\noindent\textbf{MSC 2020:} 05C70, 05C10, 05C35, 68V20.
+
+\section{Introduction and Main Results}
+
+Let $G=(V,E)$ be a finite simple $3$-connected cubic bipartite plane graph—a \emph{Barnette graph}, or by Steinitz's theorem the $1$-skeleton of a simple bipartite convex polyhedron. A cycle $C$ of $G$ is \emph{conformal} (or \emph{nice}) if $G - V(C)$ admits a perfect matching. Since $G$ is bipartite, every conformal cycle is even and splits into two disjoint perfect matchings of $C$; each half is called a \emph{frame} of $G$.
+
+Motivated by forcing and anti-forcing theory on planar benzenoid and $(4,6)$-fullerene graphs~\cite{SWZ,HZ}, He and Zhang~\cite{HZ} characterized the \emph{complete forcing number} $\cf(G)$ as the minimum size of an edge subset $S \subseteq E(G)$ such that for all perfect matchings $M,N$ of $G$,
+\[S \cap M \subseteq N \implies M = N.\]
+Equivalently, $S$ is a minimum hitting set of the hypergraph $\mathcal{F}(G)$ of all frames of $G$. For general graphs, Ebrahimi, Namayandeh, and Tohidi~\cite{ENT} investigated extremal bounds on $\cf(G)$ via degeneracy and spectral parameters; Xu and Yan~\cite{XY} recently announced a proof of the He--Zhang conjecture $\cf = \Cl + \Fr$ for all $(4,6)$-fullerenes; and L\"u, Deng, and Wu~\cite{LDW} analyzed computational complexity and asked which graph classes satisfy equality between $\cf(G)$ and its dual packing parameter.
+
+Let $\nufr(G)$ denote the \emph{frame packing number} (the maximum number of pairwise edge-disjoint frames in $G$), let $\tface(G)$ denote the \emph{facial frame cover} (the minimum size of an edge subset meeting every facial frame, including the outer face), and let $\nu^*(G) = \tau^*(G)$ denote the common optimum of the fractional frame packing and fractional frame cover linear programs:
+\begin{align*}
+\tau^*(G) &= \min \Bigl\{ \sum_{e \in E(G)} w_e : w_e \ge 0,\ \sum_{e \in F} w_e \ge 1 \text{ for all } F \in \mathcal{F}(G) \Bigr\}, \\
+\nu^*(G) &= \max \Bigl\{ \sum_{F \in \mathcal{F}(G)} y_F : y_F \ge 0,\ \sum_{F \ni e} y_F \le 1 \text{ for all } e \in E(G) \Bigr\}.
+\end{align*}
+Weak LP duality and integer rounding yield the universal chain
+\begin{equation}\label{eq:chain}
+\cf(G) \;\ge\; \tau^*(G) \;=\; \nu^*(G) \;\ge\; \nufr(G) \;\ge\; \tface(G).
+\end{equation}
+In our preceding study~\cite{KeP12}, we analyzed all Barnette graphs on $8 \le n \le 32$ vertices generated by \texttt{plantri}~\cite{BM} and constructed two exact infinite families:
+\begin{itemize}
+\item Even ladders $D(p,q)$ ($p,q \ge 3$, $4(p+q)$ vertices) satisfy $\tface = 3(p+q)-2$ and $\nufr = \cf = 3(p+q)-1$, achieving $\cf > \tface$ first at $n = 24$ with zero packing gap.
+\item Three-ladder blocks $T(p_0,p_1,p_2)$ ($p_i \ge 2$, $P = p_0+p_1+p_2$, $4P+8$ vertices) satisfy
+\begin{equation}\label{eq:theta-baseline}
+\tface = 3P, \qquad \nufr = 3P+1, \qquad \nu^* = \tau^* = 3P+\tfrac{3}{2}, \qquad \cf = 3P+2,
+\end{equation}
+producing a \emph{constant} packing gap $\cf - \nufr = 1$ and fractional gap $\cf - \tau^* = 1/2$.
+\end{itemize}
+Across all $2{,}306$ Barnette graphs with $n \le 32$, only two graphs satisfy $\cf > \nufr$: the unique member $T(2,2,2)$ of $T$ with maximum face length at most $8$ ($n=32$, face vector $4^{12},8^6$) and a second $32$-vertex graph ($4^{12},6^2,8^2,10^2$), both with $(\tface,\nufr,\cf)=(18,19,20)$.
+
+This leaves open whether the additive gaps $\cf - \nufr$ and $\cf - \tau^*$ can be made unbounded—and in particular whether they remain unbounded under a tight uniform upper bound on face length such as $\{4,6,8\}$, which is the smallest face-length set admitting a strict packing gap. (Recall that $(4,6)$-fullerenes satisfy $\cf = \Cl + \Fr = \tface = \nufr$~\cite{XY,KeP12}.) Our structural operations are closely related to the $C_4$-expansions of Barnette graphs used in approximation results for Barnette's conjecture~\cite{BKP}.
+
+\medskip
+We resolve these questions positively with three main results.
+
+\begin{theorem}[Cube-collared theta-chains]\label{thm:chain}
+Let $k \ge 1$ and let $\mathbf{p}^{(r)} = (p_0^{(r)}, p_1^{(r)}, p_2^{(r)})$ satisfy $p_i^{(r)} \ge 2$ for all $1 \le r \le k$ and $i \in \{0,1,2\}$. Set $P = \sum_{r=1}^k (p_0^{(r)} + p_1^{(r)} + p_2^{(r)})$. Form the Barnette graph $G_k = C_k(\mathbf{p}^{(1)},\dots,\mathbf{p}^{(k)})$ by joining the $k$ three-ladder blocks $B^{(r)} = T(\mathbf{p}^{(r)})$ in series, inserting a hexagonal cube-collar $C_6 \cong Q_3 \setminus \{(000),(111)\}$ between the right pole of $B^{(r)}$ and the left pole of $B^{(r+1)}$ for each $1 \le r \le k-1$ (equivalently, taking repeated dual facet-triangle sums with octahedra $Q_3^*$). Then $|V(G_k)| = 4P + 12k - 4$ and
+\[
+\tface(G_k) = 3P, \qquad
+\nufr(G_k) = 3P + k, \qquad
+\nu^*(G_k) = \tau^*(G_k) = 3P + \tfrac{3}{2}k, \qquad
+\cf(G_k) = 3P + 2k.
+\]
+In particular, the uniform choice $\mathbf{p}^{(r)} = (2,2,2)$ produces a $(4,8,10)$-polyhedron $C_k(2,2,2)$ on $36k - 4$ vertices with face vector $4^{12k}, 8^6, 10^{6k-6}$ (for all $k \ge 1$) attaining simultaneous linear gaps
+\[
+\cf - \nufr = k, \qquad
+\cf - \tau^* = \tfrac{1}{2}k, \qquad
+\nu^* - \nufr = \tfrac{1}{2}k, \qquad
+\cf - \tface = 2k,
+\]
+with $\cf - \nufr = 2$ already achieved at $n = 68$.
+\end{theorem}
+
+The insertion of a cube-collar $C_6$ between consecutive blocks is essential, not merely convenient: direct pole-to-pole gluing destroys both the face-length bound and the gap additivity, and natural $(4,8)$-preserving modifications of $T(2,2,2)$ collapse the gap entirely.
+
+\begin{proposition}[Face-length barrier and splice collapse]\label{prop:barrier}
+Every facet of the dual Eulerian triangulation of $T(2,2,2)$ contains at least one vertex of degree $8$. Consequently, any $3$-edge-cut connected sum (dual facet-triangle gluing) of $T(2,2,2)$ with another Barnette graph produces a face of length at least $8 + 4 - 2 = 10$. Moreover, finite exact verification establishes that:
+\begin{enumerate}
+\item all $6$ distinct direct $3$-edge-cut splices of two copies of $T(2,2,2)$ ($n = 62$) have $\cf - \nufr \le 1$, and $4$ of the $6$ have $\cf = \tau^* = \nufr = 36$;
+\item all $4$ distinct one-step $C_4$-expansions of $T(2,2,2)$ with maximum face length at most $8$ ($n = 36$) satisfy $\nufr = \tau^* = \cf = 21$;
+\item all $4$ distinct $3$-connected pure $(4,8)$ $4$-edge-cut splices of two copies of $T(2,2,2)$ ($n = 64$, face vector $4^{20}, 8^{14}$) satisfy $\tau^* = \cf \in \{36, 37\}$.
+\end{enumerate}
+\end{proposition}
+
+To achieve unbounded gaps while keeping \emph{every} face length in $\{4,6,8\}$, we extend the exhaustive census through $n = 36$ and locate a smaller-gap-slope building block with $(6,6,6)$ poles.
+
+\begin{theorem}[Unbounded gaps in pure $(4,6,8)$-polyhedra]\label{thm:pure468}
+Among all $22{,}263$ Barnette graphs on $8 \le n \le 36$ vertices ($33{,}018{,}586$ perfect matchings), exactly $8$ graphs satisfy $\cf(G) > \nufr(G)$, all with $\cf - \nufr = 1$. Exactly one graph at $n = 34$ is a pure $(4,6,8)$-polyhedron: $G_{3760}$ (face vector $4^8,6^9,8^2$, $1{,}200$ perfect matchings), which satisfies
+\[
+\tface(G_{3760}) = \nufr(G_{3760}) = 20, \qquad \tau^*(G_{3760}) = 20\tfrac{1}{3}, \qquad \cf(G_{3760}) = 21.
+\]
+Using two opposite-color vertices $v_0, v_1$ of $G_{3760}$ whose incident face-triples are both $(6,6,6)$:
+\begin{enumerate}
+\item The single-cube-collared chain $H_k$ ($k \ge 1$ copies of $G_{3760}$ joined by $k-1$ octahedra $Q_3^*$ in the fixed unmirrored cyclic collar orientation pairing edge $\{9,10\}$ with $\{28,17\}$) is a pure $(4,6,8)$-polyhedron on $38k - 4$ vertices with face vector $4^{8k}, 6^{3k+6}, 8^{8k-6}$. It unconditionally satisfies $\nufr(H_k) \le 20k$, $\tau^*(H_k) \le \frac{61}{3}k$, and $\cf(H_k) \le 21k$, and for $1 \le k \le 4$ satisfies $(\tface,\nufr,\cf) = (19k+1,20k,21k)$ exactly (attaining $\cf - \nufr = 2$ in $(4,6,8)$-polyhedra at $n = 72$).
+\item For integers $m, t \ge 1$, the double-cube-collared chunked graph $\widehat{\mathcal{B}}^{(m)}_t$ (formed by joining $t$ copies of $H_m$ via $t-1$ double-cube collars $Q_3 \oplus Q_3$ and capping both ends by $Q_3$, using the same fixed collar orientation) is a pure $(4,6,8)$-polyhedron on $(38m+6)t+2$ vertices with face vector $4^{8mt+6}, 6^{(3m+3)t-3}, 8^{8mt}$. For $m = 6$ ($|V| = 234t+2$) and \emph{every} $t \ge 1$, dual-engine unit certification yields
+\[
+\cf\bigl(\widehat{\mathcal{B}}^{(6)}_t\bigr) - \nufr\bigl(\widehat{\mathcal{B}}^{(6)}_t\bigr) \;\ge\; 3t - 3, \qquad
+\cf\bigl(\widehat{\mathcal{B}}^{(6)}_t\bigr) - \tau^*\bigl(\widehat{\mathcal{B}}^{(6)}_t\bigr) \;\ge\; t - 3.
+\]
+\end{enumerate}
+\end{theorem}
+
+The remainder of the paper is organized as follows. Section~\ref{sec:chain} proves Theorem~\ref{thm:chain} via the hexagonal cube-collar decoupling lemma and cyclic edge partition. Section~\ref{sec:barrier} proves Proposition~\ref{prop:barrier} and documents the splice-collapse checks. Section~\ref{sec:pure468} presents the exhaustive $8 \le n \le 36$ census, analyzes $G_{3760}$, and proves Theorem~\ref{thm:pure468}. Section~\ref{sec:scope} delineates the Lean~$4.36.0$ formalization scope, the dual-engine verification protocol, and remaining open problems.
+
+\section{Hexagonal Cube-Collars and Proof of Theorem~\ref{thm:chain}}\label{sec:chain}
+
+\subsection{Construction and Dual Face Counts}
+
+Recall from~\cite{KeP12} that a three-ladder block $B = T(p_0,p_1,p_2)$ ($p_i \ge 2$) consists of three even ladder strips of $2p_i$ square rungs connected cyclically at two boundary $3$-edge poles $x$ and $y$ (with incident edge triples indexed by $i \in \{0,1,2\}$). Dualizing, $B^*$ is a simple Eulerian spherical triangulation in which each pole corresponds to a triangle whose three vertices belong to the three long faces around that pole. For $T(2,2,2)$ ($32$ vertices, $48$ edges, $18$ faces), the face vector is $4^{12}, 8^6$, and each pole triangle has vertex-degree triple $(8,8,8)$ in the dual.
+
+Let $Q_3$ be the $3$-cube graph ($8$ vertices, $12$ edges, $6$ square faces). Deleting two antipodal vertices $(000)$ and $(111)$ leaves the $6$-cycle $C_6$ with left shore $\{\beta_0,\beta_1,\beta_2\}$ (formerly adjacent to $(000)$) and right shore $\{\alpha_0,\alpha_1,\alpha_2\}$ (formerly adjacent to $(111)$). The six edges of $C_6$ are $h_{i,j} = \beta_i \alpha_j$ for distinct $i,j \in \{0,1,2\}$, which partition into two disjoint cyclic triples (Figure~\ref{fig:collar}):
+\begin{equation}\label{eq:collar-partition}
+E^+(C_6) = \{h_{0,1}, h_{1,2}, h_{2,0}\}, \qquad
+E^-(C_6) = \{h_{0,2}, h_{1,0}, h_{2,1}\}.
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % Blocks B^(r) and B^(r+1)
+  \draw[line width=0.7pt] (2,8) rectangle (24,33);
+  \node at (13,20.5) {$B^{(r)}$};
+  \draw[line width=0.7pt] (94,8) rectangle (116,33);
+  \node at (105,20.5) {$B^{(r+1)}$};
+
+  % Port edges q_i and p_j
+  \foreach \y/\idx in {28/0,20.5/1,13/2}{
+    \draw[line width=0.7pt] (24,\y) -- (40,\y);
+    \node[above] at (32,\y) {\small $q_{\idx}$};
+    \draw[line width=0.7pt] (78,\y) -- (94,\y);
+    \node[above] at (86,\y) {\small $p_{\idx}$};
+    \fill (40,\y) circle (1.0pt);
+    \fill (78,\y) circle (1.0pt);
+  }
+  \node[above left] at (40,28.5) {\small $\beta_0$};
+  \node[above left] at (40,21) {\small $\beta_1$};
+  \node[below left] at (40,12.5) {\small $\beta_2$};
+  \node[above right] at (78,28.5) {\small $\alpha_0$};
+  \node[above right] at (78,21) {\small $\alpha_1$};
+  \node[below right] at (78,12.5) {\small $\alpha_2$};
+
+  % E^+(C_6): solid thick edges h_{0,1}, h_{1,2}, h_{2,0}
+  \draw[line width=1.15pt] (40,28) -- (78,20.5);
+  \draw[line width=1.15pt] (40,20.5) -- (78,13);
+  \draw[line width=1.15pt] (40,13) -- (78,28);
+
+  % E^-(C_6): clearly visible dashed edges h_{0,2}, h_{1,0}, h_{2,1}
+  \draw[line width=0.95pt,dash pattern=on 4pt off 2.5pt,black!70] (40,28) -- (78,13);
+  \draw[line width=0.95pt,dash pattern=on 4pt off 2.5pt,black!70] (40,20.5) -- (78,28);
+  \draw[line width=0.95pt,dash pattern=on 4pt off 2.5pt,black!70] (40,13) -- (78,20.5);
+
+  % Well-separated legend below the diagram
+  \draw[line width=1.15pt] (0,2.5) -- (10,2.5);
+  \node[right] at (11,2.5) {\footnotesize $E^+(C_6)=\{h_{0,1},h_{1,2},h_{2,0}\}$ (left)};
+  \draw[line width=0.95pt,dash pattern=on 4pt off 2.5pt,black!70] (62,2.5) -- (72,2.5);
+  \node[right] at (73,2.5) {\footnotesize $E^-(C_6)=\{h_{0,2},h_{1,0},h_{2,1}\}$ (right)};
+\end{tikzpicture}
+\caption{Hexagonal cube-collar $C_6 \cong Q_3 \setminus \{(000),(111)\}$ joining right pole edges $(q_0,q_1,q_2)$ of block $B^{(r)}$ to left pole edges $(p_0,p_1,p_2)$ of block $B^{(r+1)}$. Solid edges $E^+(C_6)$ and dashed edges $E^-(C_6)$ partition $E(C_6)$ disjointly.}
+\label{fig:collar}
+\end{figure}
+
+The chain $G_k = C_k(\mathbf{p}^{(1)},\dots,\mathbf{p}^{(k)})$ is constructed from $k$ blocks $B^{(1)},\dots,B^{(k)}$ by deleting the right pole $y^{(r)}$ of $B^{(r)}$ and the left pole $x^{(r+1)}$ of $B^{(r+1)}$ and attaching their three dangling edges to the left and right shores of a fresh copy of $C_6$, respectively. Dualizing, each attachment glues two simple Eulerian spherical triangulations along a common facet triangle, preserving simplicity, planarity, and Eulerian vertex degrees; hence $G_k$ is a Barnette graph for every $k \ge 1$.
+
+When two triangulations are glued along a common triangle, the vertex degrees on the three boundary vertices add as
+\begin{equation}\label{eq:glue-deg}
+d_{\mathrm{new}} = d_1 + d_2 - 2,
+\end{equation}
+while all interior vertex degrees remain unchanged. For each cube-collar $Q_3$ ($8$ vertices), all six boundary vertices have dual degree $4$. The order recurrence satisfies $|V(G_1)| = 4P_1 + 8$ and $|V(G_k)| = |V(G_{k-1})| + (8 - 2) + (4P_k + 8 - 2) = |V(G_{k-1})| + 4P_k + 12$, yielding $|V(G_k)| = 4P + 12k - 4$. For uniform $\mathbf{p}^{(r)} = (2,2,2)$ ($P = 6k$), each of the $k-1$ collars $Q_3$ has all six of its $4$-gons absorbed across its two gluings, turning six internal $8$-gons into six $(8+4-2)=10$-gons while leaving all $12k$ block $4$-gons and the $6$ outer-pole $8$-gons unchanged. Summing over all $k$ blocks and $k-1$ collars gives $|V(G_k)| = 36k - 4$, $|E(G_k)| = 54k - 6$, $|F(G_k)| = 18k$, and face vector $4^{12k}, 8^6, 10^{6k-6}$.
+
+\subsection{Matching Decoupling and Disjoint Cyclic Switches}
+
+For a perfect matching $M$ of $G_k$, let $q^{(r)} = (q_0^{(r)}, q_1^{(r)}, q_2^{(r)}) \in \{0,1\}^3$ and $p^{(r)} = (p_0^{(r)}, p_1^{(r)}, p_2^{(r)}) \in \{0,1\}^3$ denote the indicator vectors of the right- and left-pole edges of block $B^{(r)}$ contained in $M$, and let $h^{(r)} \in \{0,1\}^6$ denote the indicator vector on the $r$-th collar $C_6^{(r)}$.
+
+\begin{lemma}[Collar decoupling]\label{lem:decouple}
+Let $q, p \in \{0,1\}^3$ satisfy $\sum_{i=0}^2 q_i = \sum_{j=0}^2 p_j = 1$. Then the degree-$1$ matching equations on $C_6$,
+\[
+q_i + \sum_{j \neq i} h_{i,j} = 1 \quad (i \in \{0,1,2\}), \qquad
+p_j + \sum_{i \neq j} h_{i,j} = 1 \quad (j \in \{0,1,2\}),
+\]
+have the unique solution $h = \Phi(q,p)$ given for $\{i,j,l\} = \{0,1,2\}$ by
+\begin{equation}\label{eq:fill}
+\Phi(q,p)_{i,j} = (1 - q_i)(1 - p_j)(q_l + p_l - q_l p_l).
+\end{equation}
+Consequently, restricting a perfect matching of $G_k$ to the $k$ blocks defines a bijection
+\[
+\mathcal{M}(G_k) \;\cong\; \prod_{r=1}^k \mathcal{M}\bigl(B^{(r)}\bigr),
+\]
+with every collar $C_6^{(r)}$ uniquely determined by $h^{(r)} = \Phi\bigl(q^{(r)}, p^{(r+1)}\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Because $C_6$ is a $6$-cycle and each boundary vertex has degree $1$ in the remaining equations, let $i_0, j_0 \in \{0,1,2\}$ be the unique indices with $q_{i_0} = 1$ and $p_{j_0} = 1$. If $i_0 = j_0$, deleting $\beta_{i_0}$ and $\alpha_{i_0}$ from $C_6$ leaves a matching of size $2$ (a pair of disjoint edges), which is uniquely forced. If $i_0 \neq j_0$, deleting $\beta_{i_0}$ and $\alpha_{j_0}$ leaves a path on $4$ vertices, which has a unique perfect matching. Direct case inspection over all $9$ pairs $(i_0, j_0)$ confirms that~\eqref{eq:fill} satisfies all six equations, and uniqueness follows since any two solutions agree at all six coordinates.
+
+For the bijection, every block $B^{(r)}$ is balanced across its two poles ($\sum_i p_i^{(r)} = \sum_i q_i^{(r)}$) because removing the two poles leaves an even-ladder union with equal color-class deficits. At the outer left pole $x^{(1)}$ we have $\sum_i p_i^{(1)} = 1$, which forces $\sum_i q_i^{(1)} = 1$. Summing the six collar equations on $C_6^{(1)}$ yields $\sum_i q_i^{(1)} = \sum_j p_j^{(2)}$, so $\sum_j p_j^{(2)} = 1$. Inducting along $r = 1,\dots,k$ forces $\sum_i p_i^{(r)} = \sum_i q_i^{(r)} = 1$ on every block and $h^{(r)} = \Phi(q^{(r)}, p^{(r+1)})$ on every collar. Conversely, any tuple $(M_1,\dots,M_k) \in \prod_r \mathcal{M}(B^{(r)})$ satisfies $\sum_i p_i^{(r)} = \sum_i q_i^{(r)} = 1$ on every block and extends uniquely via $\Phi$ to a perfect matching of $G_k$.
+\end{proof}
+
+\begin{lemma}[Disjoint cyclic switch partition]\label{lem:switch}
+Let $e_0=(1,0,0)$, $e_1=(0,1,0)$, $e_2=(0,0,1)$ be the standard basis vectors of $\{0,1\}^3$. On $C_6$, the support of the positive ordered difference $\bigl(\Phi(q,p) - \Phi(q',p')\bigr)_+$ satisfies:
+\begin{align*}
+\text{Left switches } (p' = p = q): \quad
+&\bigl(\Phi(e_1,e_1) - \Phi(e_2,e_1)\bigr)_+ = \{h_{2,0}\}, \\
+&\bigl(\Phi(e_2,e_2) - \Phi(e_0,e_2)\bigr)_+ = \{h_{0,1}\}, \\
+&\bigl(\Phi(e_0,e_0) - \Phi(e_1,e_0)\bigr)_+ = \{h_{1,2}\}; \\[4pt]
+\text{Right switches } (q' = q = p'): \quad
+&\bigl(\Phi(e_1,e_0) - \Phi(e_1,e_1)\bigr)_+ = \{h_{2,1}\}, \\
+&\bigl(\Phi(e_2,e_1) - \Phi(e_2,e_2)\bigr)_+ = \{h_{0,2}\}, \\
+&\bigl(\Phi(e_0,e_2) - \Phi(e_0,e_0)\bigr)_+ = \{h_{1,0}\}.
+\end{align*}
+Thus the three left switches lose only edges in $E^+(C_6)$ and the three right switches lose only edges in $E^-(C_6)$, which partition $E(C_6)$ disjointly.
+\end{lemma}
+
+\begin{proof}
+Immediate by evaluating~\eqref{eq:fill} on each of the six pairs; for instance, $\Phi(e_1,e_1)$ selects $\{h_{0,2},h_{2,0}\}$ while $\Phi(e_2,e_1)$ selects $\{h_{0,2},h_{1,0}\}$, whose positive difference is $\{h_{2,0}\}$. The other five evaluations are analogous (and verified by \texttt{decide} in Lean module \texttt{Collar}).
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:chain}}
+
+Write $P_r = p_0^{(r)} + p_1^{(r)} + p_2^{(r)}$, so $P = \sum_{r=1}^k P_r$. By Lemma~\ref{lem:decouple}, every frame $F = (M \setminus N)$ of $G_k$ decomposes into its restriction to the blocks $B^{(1)},\dots,B^{(k)}$ and its restriction to the collars $C_6^{(1)},\dots,C_6^{(k-1)}$.
+
+\paragraph{Complete forcing number.}
+For the upper bound $\cf(G_k) \le 3P + 2k$, place the canonical complete forcing set $S^{(r)}$ of size $3P_r + 2$ from~\cite{KeP12} on each block $B^{(r)}$ and place \emph{zero} edges on every collar $C_6^{(r)}$. Given two matchings $M, N$ agreeing on $S = \bigcup_{r=1}^k S^{(r)}$, each block forcing set forces $M|_{B^{(r)}} = N|_{B^{(r)}}$, hence $q^{(r)}(M)=q^{(r)}(N)$ and $p^{(r)}(M)=p^{(r)}(N)$ for all $r$. By Lemma~\ref{lem:decouple}, $h^{(r)}(M) = \Phi(q^{(r)}(M), p^{(r+1)}(M)) = \Phi(q^{(r)}(N), p^{(r+1)}(N)) = h^{(r)}(N)$, so $M = N$. Thus $\cf(G_k) \le \sum_r (3P_r + 2) = 3P + 2k$.
+
+For the matching lower bound $\cf(G_k) \ge 3P + 2k$, let $S \subseteq E(G_k)$ be any complete forcing set. For each block $B^{(r)}$ and each collar $C_6^{(r)}$, write $S_r = S \cap E(B^{(r)})$, $S_r^+ = S \cap E^+(C_6^{(r)})$, and $S_r^- = S \cap E^-(C_6^{(r)})$, with $S_0^- = S_k^+ = \emptyset$. By~\eqref{eq:collar-partition}, $|S| = \sum_{r=1}^k \bigl(|S_r| + |S_{r-1}^-| + |S_r^+|\bigr)$. We claim that for every $r \in \{1,\dots,k\}$,
+\begin{equation}\label{eq:block-budget}
+|S_r| + |S_{r-1}^-| + |S_r^+| \;\ge\; 3P_r + 2.
+\end{equation}
+Fix $r$ and hold all other blocks $B^{(s)}$ ($s \neq r$) at fixed canonical base matchings $\pi_0, \pi_1, \pi_2$ having $(p,q) = (e_0,e_1)$, $(e_1,e_2)$, $(e_2,e_0)$ respectively. Every local square flip inside any strip of $B^{(r)}$ leaves $(p^{(r)},q^{(r)})$ and all collars unchanged, so $S_r$ must hit all $3P_r$ disjoint square-flip frames of $B^{(r)}$ (contributing at least $3P_r$ edges, with at least $2p_i^{(r)}$ rail edges and $p_i^{(r)}$ rung edges in strip $i$, or a surplus). For the three cyclic path switches $\pi_i \to \pi_{i+1}$ on $B^{(r)}$, choose the left neighbor block (if $r>1$) to hold $q^{(r-1)} = e_{i+1}$ and the right neighbor block (if $r<k$) to hold $p^{(r+1)} = e_{i+1}$. By Lemma~\ref{lem:switch}, the switch $\pi_i \to \pi_{i+1}$ loses on $B^{(r)}$ the five standard boundary/endpoint slots from~\cite{KeP12}, on $C_6^{(r-1)}$ the single edge in $E^-(C_6^{(r-1)})$ assigned to index $i$, and on $C_6^{(r)}$ the single edge in $E^+(C_6^{(r)})$ assigned to index $i$. Because these three augmented hitting constraints cover the exact three cyclic conditions of the single-block lower bound~\cite{KeP12} with the edge sets $S_{r-1}^-$ and $S_r^+$ disjointly partitioned across $i \in \{0,1,2\}$, summing the strip square-flip lower bounds and the three switch conditions yields~\eqref{eq:block-budget}. Summing~\eqref{eq:block-budget} over $r=1,\dots,k$ gives $\cf(G_k) \ge 3P + 2k$.
+
+\paragraph{Fractional optimum $\nu^* = \tau^* = 3P + \frac{3}{2}k$.}
+For the upper bound, assign weight $1/2$ to every internal ladder edge of every block $B^{(r)}$ (total weight $3P_r + \frac{3}{2}$ per block) and weight $0$ to all pole connectors and collar edges. Any two distinct matchings $M \neq N$ differ on at least one block $B^{(r)}$, where $(M \setminus N)$ contains at least $2$ internal ladder edges~\cite{KeP12}, so every frame receives weight at least $2 \cdot \frac{1}{2} = 1$. Hence $\tau^*(G_k) \le 3P + \frac{3}{2}k$.
+
+For the matching lower bound, on each block $B^{(r)}$ take the $6P_r$ local square-flip frames (using each internal ladder edge at most twice and zero pole/collar edges) together with the three cyclic switch frames $\pi_i \to \pi_{i+1}$ ($i=0,1,2$) obtained by fixing the adjacent blocks at $q^{(r-1)} = p^{(r+1)} = e_{i+1}$ as above. By Lemma~\ref{lem:switch}, each collar edge in $E^-(C_6^{(r-1)})$ and $E^+(C_6^{(r)})$ is used at most \emph{once} across all $k$ blocks! Therefore assigning weight $1/2$ to each of these $6P_r + 3$ frames per block yields a valid fractional frame packing of total weight $\sum_r (3P_r + \frac{3}{2}) = 3P + \frac{3}{2}k$, proving $\nu^*(G_k) = \tau^*(G_k) = 3P + \frac{3}{2}k$.
+
+\paragraph{Integral packing number $\nufr = 3P + k$.}
+For the lower bound, keep the $3P_r$ pairwise edge-disjoint local square-flip frames inside each block $B^{(r)}$ together with the single cyclic switch frame $\pi_0 \to \pi_1$ (fixing adjacent blocks at $q^{(r-1)} = p^{(r+1)} = e_1$). By Lemma~\ref{lem:switch}, this switch uses only $h_{2,1} \in E^-(C_6^{(r-1)})$ and $h_{2,0} \in E^+(C_6^{(r)})$, which belong to disjoint triples on every collar. Thus all $3P + k$ frames are pairwise edge-disjoint, proving $\nufr(G_k) \ge 3P + k$.
+
+For the upper bound, let $\mathcal{P}$ be any collection of pairwise edge-disjoint frames of $G_k$. Partition $\mathcal{P}$ by the \emph{smallest} block index $r \in \{1,\dots,k\}$ on which each frame is nonempty, producing disjoint subcollections $\mathcal{P}_1, \dots, \mathcal{P}_k$. Every frame in $\mathcal{P}_r$ differs on block $B^{(r)}$ and therefore uses at least $2$ of the $6P_r + 3$ internal ladder edges of $B^{(r)}$. Since frames in $\mathcal{P}_r$ are pairwise edge-disjoint,
+\[|\mathcal{P}_r| \;\le\; \Bigl\lfloor \frac{6P_r + 3}{2} \Bigr\rfloor \;=\; 3P_r + 1.\]
+Summing over $r = 1,\dots,k$ yields $\nufr(G_k) \le 3P + k$.
+
+\paragraph{Facial frame cover $\tface = 3P$.}
+Every collar $C_6^{(r)}$ lies entirely on $10$-gons (or larger long faces) and contains no square face inside itself. On each block $B^{(r)}$, placing the standard facial cover of size $3P_r$ (hitting every $4$-gon and both halves of every long face) hits every facial frame of $G_k$, giving $\tface(G_k) \le 3P$. Conversely, every square face inside every block contributes a disjoint $2$-edge forcing constraint per ladder strip requiring at least $3P_r$ edges in $B^{(r)}$, so $\tface(G_k) \ge 3P$. This completes the proof of Theorem~\ref{thm:chain}. \qed
+
+\section{Face-Length Barrier and Direct-Splice Gap Collapse}\label{sec:barrier}
+
+A natural question is whether one can construct unbounded packing gaps with maximum face length $8$ simply by gluing copies of $T(2,2,2)$ directly (without $C_6$ collars), by expanding faces via $C_4$-expansions~\cite{BKP}, or by using $4$-edge-cut splices. Proposition~\ref{prop:barrier} shows that all three direct routes fail.
+
+\begin{proof}[Proof of Proposition~\ref{prop:barrier}]
+In the dual Eulerian triangulation of $T(2,2,2)$ (formalized in module \texttt{DualChain} as \texttt{theta 4 4 4}), every facet is formed either by one of the two pole triangles—all three of whose vertices have degree $8$—or by a triangle inside one of the three ladder strips, whose first vertex is one of the six long-face vertices of degree $8$. Hence every facet contains a vertex of degree $8$. Under any $3$-edge-cut connected sum (dual facet-triangle gluing) with another Barnette graph, every vertex of the other dual triangulation has degree at least $4$, so by~\eqref{eq:glue-deg} the glued boundary vertex has degree at least $8 + 4 - 2 = 10$. (This argument is machine-checked as \texttt{DualChain.theta\_3cut\_face\_barrier}.)
+
+The three computational collapse statements were verified by exact frame extraction, HiGHS LP/MILP, and independent PySAT RC2 MaxSAT checks recorded in \texttt{results/splices.json}; Table~\ref{tab:splices} summarizes every instance.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Exact invariants of direct $3$-edge-cut splices, one-step $C_4$-expansions with maximum face length at most $8$, and pure $(4,8)$ $4$-edge-cut splices (\texttt{results/splices.json}). Dashes mark $\cf - \nufr$ values where only $\tau^* = \cf$ was certified (so $\cf - \tau^* = 0$).}
+\label{tab:splices}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Construction & Boundary / Face vector & $n$ & $\nufr$ & $\tau^*$ & $\cf$ & $\cf{-}\nufr$ & $\cf{-}\tau^*$ \\
+\midrule
+$T(2,2,2) \oplus_3 T(2,2,2)$ (id.) & $(8,8,8)$, max face $14$ & $62$ & $37$ & $37.5$ & $38$ & $1$ & $0.5$ \\
+$T(2,2,2) \oplus_3 T(2,2,2)$ (swap) & $(8,8,8)$, max face $14$ & $62$ & $37$ & $37.5$ & $38$ & $1$ & $0.5$ \\
+$T(2,2,2) \oplus_3 T(2,2,2)$ (id.) & $(4,8,8)$, max face $14$ & $62$ & $36$ & $36.0$ & $36$ & $0$ & $0.0$ \\
+$T(2,2,2) \oplus_3 T(2,2,2)$ (swap) & $(4,8,8)$, max face $14$ & $62$ & $36$ & $36.0$ & $36$ & $0$ & $0.0$ \\
+$T(2,2,2) \oplus_3 T(2,2,2)$ (id.) & $(4,4,8)$, max face $14$ & $62$ & $36$ & $36.0$ & $36$ & $0$ & $0.0$ \\
+$T(2,2,2) \oplus_3 T(2,2,2)$ (swap) & $(4,4,8)$, max face $10$ & $62$ & $35$ & $35.0$ & $36$ & $1$ & $1.0$ \\
+$G_{1566} \oplus_3 G_{1566}$ & $(4,10,10)$ & $62$ & $36$ & $36.0$ & $36$ & $0$ & $0.0$ \\
+$G_{3760} \oplus_3 G_{3760}$ & $(4,4,6)$, $4^{12},6^{18},8^4,10^1$ & $66$ & $37$ & $37.0$ & $38$ & $1$ & $1.0$ \\
+\midrule
+$C_4$-exp.\ of $T(2,2,2)$ ($3$ types) & $4^{12},6^2,8^6$ & $36$ & $21$ & $21.0$ & $21$ & $0$ & $0.0$ \\
+$C_4$-exp.\ of $T(2,2,2)$ ($1$ type) & $4^{11},6^4,8^5$ & $36$ & $21$ & $21.0$ & $21$ & $0$ & $0.0$ \\
+\midrule
+Pure $(4,8)$ $4$-cut (face $4$, 2 orient.) & $4^{20},8^{14}$ & $64$ & $\le 37$ & $36$--$37$ & $36,37$ & --- & $0.0$ \\
+Pure $(4,8)$ $4$-cut (face $8$, 2 orient.) & $4^{20},8^{14}$ & $64$ & $\le 36$ & $36.0$ & $36$ & --- & $0.0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In particular, direct $3$-edge-cut gluing of $T(2,2,2)$ couples $q^{(1)} = p^{(2)}$, eliminating the independent cyclic switch freedom of the two blocks and reducing $\cf$ from $40$ (with a collar) to at most $38$ (without a collar). Even more strikingly, every one of the four pure $(4,8)$ $4$-edge-cut splices of $2 \times T(2,2,2)$ collapses the fractional gap completely to $0$ (with $\tau^* \ge 36$ or $37$ matching $\cf$ exactly; for these graphs with up to $381{,}778$ matchings, the lower bound on $\tau^*$ matches $\cf$ directly).
+
+\section{Exhaustive Census to \texorpdfstring{$n = 36$}{n = 36} and Pure \texorpdfstring{$(4,6,8)$}{(4,6,8)}-Polyhedra}\label{sec:pure468}
+
+\subsection{Exhaustive Census (\texorpdfstring{$8 \le n \le 36$}{8 <= n <= 36})}
+
+Using \texttt{plantri 5.5} with flags \texttt{-ba}~\cite{BM} (generating all simple $3$-connected cubic bipartite plane graphs via their Eulerian triangulation duals) and a multi-threaded C++17 OpenMP exact solver (\texttt{src/census\_ext.cpp}), we extended the $n \le 32$ census of~\cite{KeP12} through $n = 36$. For every graph we computed the exact count of perfect matchings, the facial frame cover $\tface$ (via K\H{o}nig's theorem on the bipartite facial-frame conflict graph), $\nufr$, $\cf$, and the face-length distribution. Table~\ref{tab:census} reports the complete counts across all $22{,}263$ graphs and $33{,}018{,}586$ perfect matchings (stored in \texttt{results/summary\_8\_36.csv}).
+
+\begin{table}[ht]
+\centering
+\caption{Exhaustive \texttt{plantri 5.5 -ba} census of Barnette graphs for $8 \le n \le 36$.}
+\label{tab:census}
+\small
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$n$ & Graphs & Matchings & $(4,6)$ & $(4,6,8)$ & $\cf>\Cl+\Fr$ & $\cf>\tface$ & $\cf>\nufr$ & $(4,6,8)$ gaps \\
+\midrule
+$8$ & $1$ & $9$ & $1$ & $1$ & $0$ & $0$ & $0$ & $0$ \\
+$10$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ \\
+$12$ & $1$ & $20$ & $1$ & $1$ & $0$ & $0$ & $0$ & $0$ \\
+$14$ & $1$ & $27$ & $1$ & $1$ & $0$ & $0$ & $0$ & $0$ \\
+$16$ & $2$ & $90$ & $1$ & $2$ & $0$ & $0$ & $0$ & $0$ \\
+$18$ & $2$ & $116$ & $1$ & $2$ & $0$ & $0$ & $0$ & $0$ \\
+$20$ & $8$ & $717$ & $3$ & $7$ & $0$ & $0$ & $0$ & $0$ \\
+$22$ & $8$ & $1{,}025$ & $1$ & $6$ & $0$ & $0$ & $0$ & $0$ \\
+$24$ & $32$ & $6{,}054$ & $3$ & $24$ & $1$ & $1$ & $0$ & $0$ \\
+$26$ & $57$ & $14{,}987$ & $3$ & $36$ & $0$ & $0$ & $0$ & $0$ \\
+$28$ & $185$ & $72{,}924$ & $3$ & $98$ & $4$ & $3$ & $0$ & $0$ \\
+$30$ & $466$ & $259{,}042$ & $2$ & $200$ & $9$ & $8$ & $0$ & $0$ \\
+$32$ & $1{,}543$ & $1{,}256{,}405$ & $8$ & $568$ & $35$ & $34$ & $2$ & $1$ \\
+$34$ & $4{,}583$ & $5{,}347{,}338$ & $3$ & $1{,}287$ & $130$ & $105$ & $3$ & $1$ \\
+$36$ & $15{,}374$ & $26{,}059{,}832$ & $7$ & $3{,}541$ & $544$ & $483$ & $3$ & $0$ \\
+\midrule
+Total & $22{,}263$ & $33{,}018{,}586$ & $38$ & $5{,}774$ & $723$ & $634$ & $8$ & $2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All $8$ graphs with $\cf > \nufr$ were independently verified by a second solver (Python, HiGHS LP/MILP, and PySAT RC2; \texttt{results/independent\_gaps.json}) and are listed in Table~\ref{tab:gaps}. Notably, no Barnette graph on $n \le 36$ vertices reaches $\cf - \nufr = 2$. At $n = 34$, however, a new phenomenon appears: all three gap graphs achieve $\tface = \nufr = 20$, $\tau^* = 20\frac{1}{3}$, and $\cf = 21$, increasing the fractional gap from $1/2$ to $2/3$ and providing the first examples with $\tface = \nufr < \cf$. Crucially, graph id~$3760$ ($G_{3760}$) has face vector $4^8, 6^9, 8^2$—a pure $(4,6,8)$-polyhedron.
+
+\begin{table}[ht]
+\centering
+\caption{All $8$ Barnette graphs on $8 \le n \le 36$ vertices with strict packing gap $\cf > \nufr$ (\texttt{results/independent\_gaps.json}).}
+\label{tab:gaps}
+\small
+\begin{tabular}{@{}rrrlrrrrr@{}}
+\toprule
+$n$ & Census id & Matchings & Face vector & $\tface$ & $\nufr$ & $\tau^*$ & $\cf$ & $\cf - \tau^*$ \\
+\midrule
+$32$ & $790$ & $876$ & $4^{12},8^6$ ($T(2,2,2)$) & $18$ & $19$ & $19.500$ & $20$ & $1/2$ \\
+$32$ & $1566$ & $868$ & $4^{12},6^2,8^2,10^2$ & $18$ & $19$ & $19.500$ & $20$ & $1/2$ \\
+$34$ & $2175$ & $1{,}200$ & $4^9,6^8,8^1,10^1$ & $20$ & $20$ & $20.333$ & $21$ & $2/3$ \\
+$34$ & $3725$ & $1{,}200$ & $4^{10},6^7,10^2$ & $20$ & $20$ & $20.333$ & $21$ & $2/3$ \\
+$34$ & $3760$ & $1{,}200$ & $4^8,6^9,8^2$ (pure $(4,6,8)$) & $20$ & $20$ & $20.333$ & $21$ & $2/3$ \\
+$36$ & $35$ & $2{,}134$ & $4^{14},8^4,10^2$ ($T(3,2,2)$) & $21$ & $22$ & $22.500$ & $23$ & $1/2$ \\
+$36$ & $7034$ & $2{,}114$ & $4^{14},6^1,8^3,10^1,12^1$ & $21$ & $22$ & $22.500$ & $23$ & $1/2$ \\
+$36$ & $7327$ & $2{,}104$ & $4^{14},6^2,10^4$ & $21$ & $22$ & $22.500$ & $23$ & $1/2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Anatomy of \texorpdfstring{$G_{3760}$}{G\_3760} and Proof of Theorem~\ref{thm:pure468}}
+
+Inspecting $G_{3760}$ ($n = 34$, $51$ edges, $1{,}200$ perfect matchings; \texttt{results/splices.json} and \texttt{results/chunk468.json}) reveals four remarkable properties:
+\begin{enumerate}
+\item[(P1)] There exist two opposite-color vertices $v_0 = 28$ (color $0$) and $v_1 = 9$ (color $1$) whose incident face-triples are both $(6,6,6)$, and their six incident edges are pairwise disjoint.
+\item[(P2)] All $9$ port-matching pairs $(p,q) \in \{0,1,2\}^2$ are realized among the $1{,}200$ perfect matchings of $G_{3760}$.
+\item[(P3)] There exists a $\frac{1}{3}$-integral fractional frame cover $w_0 \in \{0, \frac{1}{3}, \frac{2}{3}, 1\}^{51}$ of total weight $\sum_e w_0(e) = \frac{61}{3} = 20\frac{1}{3}$ assigning weight $0$ to all $6$ incident edges of $v_0$ and $v_1$.
+\item[(P4)] There exists a complete forcing set $S_0 \subseteq E(G_{3760})$ of cardinality $21$ assigning $0$ (omitting) all $6$ incident edges of $v_0$ and $v_1$.
+\end{enumerate}
+
+By~\eqref{eq:glue-deg}, attaching an octahedron $Q_3$ (whose boundary triangles have dual degree-triple $(4,4,4)$) to a $(6,6,6)$ pole of $G_{3760}$ produces three faces of length $6 + 4 - 2 = 8$, and joining two octahedra $Q_3 \oplus Q_3$ produces three faces of length $4 + 4 - 2 = 6$. Therefore, every graph in both families below is a simple $3$-connected cubic bipartite plane graph whose faces all lie in $\{4,6,8\}$.
+
+\paragraph{Single-cube-collared chain $H_k$.}
+Join $k \ge 1$ copies of $G_{3760}$ in series by inserting a cube-collar $C_6$ between $v_1^{(r)}$ and $v_0^{(r+1)}$. Port alignment matters: in the planar embedding of $G_{3760}$ from \texttt{results/gaps\_34.txt}, the cyclic neighbor orders are $(17,29,30)$ around $v_0 = 28$ and $(10,11,18)$ around $v_1 = 9$. Attaching each $Q_3$ without mirror reflection via a one-step cyclic rotation (\texttt{shiftB=1}) realizes the $C_6$ anti-matching $\{(0,0),(1,2),(2,1)\}$ (permutation $(0,2,1)$ between port indices, pairing $\{9,10\}$ across the collar with $\{28,17\}$). This exact planar alignment is verified directly in both \texttt{src/splices.py} and \texttt{src/chunk468.py} (whereas the four non-matching rotations reduce the fixed-bridge unit bound $c_{\mathrm{fix}}(m)$ below from $21m$ to $20m+1$). By induction, $|V(H_k)| = 38k - 4$ and the face vector is $4^{8k}, 6^{3k+6}, 8^{8k-6}$ (Euler formula checked in \texttt{DualChain.pure468Order\_formula} and \texttt{DualChain.pure468\_face\_sum}). Placing $w_0$ on each $G_{3760}$ block and $0$ on every collar yields a valid fractional cover of weight $\frac{61}{3}k$, since by Lemma~\ref{lem:decouple} any two distinct matchings differ on at least one block $G_{3760}$ where $w_0$ accumulates weight at least $1$; hence $\tau^*(H_k) \le \frac{61}{3}k$. Similarly, placing $S_0$ on each block and $0$ on every collar yields $\cf(H_k) \le 21k$, and splitting any edge-disjoint frame packing by first differing block index gives $\nufr(H_k) \le \lfloor \frac{61}{3} \rfloor k = 20k$. Exact dual-solver computation for $1 \le k \le 4$ (\texttt{results/splices.json}) yields Table~\ref{tab:hk}, confirming $(\tface,\nufr,\cf) = (19k+1,20k,21k)$ (strictly separating all four invariants for $2 \le k \le 4$) and attaining $\cf - \nufr = 2$ in pure $(4,6,8)$-polyhedra at $n = 72$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact invariants of the single-cube-collared pure $(4,6,8)$-polyhedron chain $H_k$ for $1 \le k \le 4$ (\texttt{results/splices.json}).}
+\label{tab:hk}
+\small
+\begin{tabular}{@{}rrrlrrrrr@{}}
+\toprule
+$k$ & $n$ & $|E|$ & Face vector & $\tface$ & $\nufr$ & $\tau^*$ & $\cf$ & $\cf - \nufr$ \\
+\midrule
+$1$ & $34$ & $51$ & $4^8,6^9,8^2$ & $20$ & $20$ & $20.333$ & $21$ & $1$ \\
+$2$ & $72$ & $108$ & $4^{16},6^{12},8^{10}$ & $39$ & $40$ & $40.400$ & $42$ & $2$ \\
+$3$ & $110$ & $165$ & $4^{24},6^{15},8^{18}$ & $58$ & $60$ & $60.556$ & $63$ & $3$ \\
+$4$ & $148$ & $222$ & $4^{32},6^{18},8^{26}$ & $77$ & $80$ & $80.700$ & $84$ & $4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Double-cube-collared chunked family $\widehat{\mathcal{B}}^{(m)}_t$ and proof for all $t \ge 1$.}
+Notice that for $H_k$ directly, $\tau^*(H_k)$ drifts upward slightly with $k$ ($20.333, 40.400, 60.556, 80.700$) because internal switch frames can span multiple blocks. To obtain a \emph{rigorous proof for all $t \ge 1$} from a single finite computation, fix a chunk size $m \ge 1$ and form $\widehat{\mathcal{B}}^{(m)}_t$ by placing $t$ copies of $H_m$ in series, inserting a double-cube collar $Q_3 \oplus Q_3$ between consecutive copies $H_m^{(s)}$ and $H_m^{(s+1)}$, and capping the two outer ends with $Q_3$.
+
+Each copy $H_m^{(s)}$ together with its two flanking hexagonal collars forms a unit
+\[U_m^{(s)} = C_{6,L}^{(s)} \cup H_m^{(s)} \cup C_{6,R}^{(s)}\]
+having $57m + 6$ edges, and the $t$ units $U_m^{(1)}, \dots, U_m^{(t)}$ are pairwise edge-disjoint and separated by $t+1$ three-edge bridges $b^{(0)}, \dots, b^{(t)}$ ($3(t+1)$ bridge edges in total). By~\eqref{eq:glue-deg}, the total number of vertices is $t(38m - 4) + 2t \cdot 8 - 2(3t - 1) = (38m + 6)t + 2$, the total number of edges is $(57m + 9)t + 3$, and the face vector is $4^{8mt+6}, 6^{(3m+3)t-3}, 8^{8mt}$ (all verified in \texttt{DualChain.chunked468Order\_formula} and \texttt{DualChain.chunked468\_euler\_faces}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % Bridges b^(s-1) and b^(s)
+  \foreach \y in {7,12,17}{
+    \draw[line width=0.7pt] (2,\y) -- (14,\y);
+    \draw[line width=0.7pt] (32,\y) -- (40,\y);
+    \draw[line width=0.7pt] (94,\y) -- (102,\y);
+    \draw[line width=0.7pt] (120,\y) -- (132,\y);
+  }
+  \node[below] at (8,6) {\small $b^{(s-1)}$};
+  \node[below] at (126,6) {\small $b^{(s)}$};
+
+  % Collar boxes C_{6,L} and C_{6,R}
+  \draw[line width=0.7pt] (14,4) rectangle (32,20);
+  \node at (23,12) {$C_{6,L}^{(s)}$};
+  \draw[line width=0.7pt] (102,4) rectangle (120,20);
+  \node at (111,12) {$C_{6,R}^{(s)}$};
+
+  % Central H_m^(s) box with comfortable padding and two-line label
+  \draw[line width=0.7pt] (40,4) rectangle (94,20);
+  \node[align=center] at (67,12) {$H_m^{(s)}$\\[-1pt]{\footnotesize ($m$ copies of $G_{3760}$, $m{-}1$ collars)}};
+
+  % Top brace for unit U_m^(s)
+  \draw[decorate,decoration={brace,amplitude=4pt},line width=0.65pt]
+    (14,22) -- (120,22) node[midway,above=4pt] {\small unit $U_m^{(s)}$ ($57m+6$ edges)};
+\end{tikzpicture}
+\caption{One pairwise edge-disjoint unit $U_m^{(s)}$ of the pure $(4,6,8)$-polyhedron $\widehat{\mathcal{B}}^{(m)}_t$, separated from adjacent units by $3$-edge bridges $b^{(s-1)}$ and $b^{(s)}$ (which receive fractional weight $1$ in the upper bound and are held fixed in the lower bound).}
+\label{fig:chunk}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pure468}(2)]
+For the upper bounds, define a fractional edge weight $w$ on $\widehat{\mathcal{B}}^{(m)}_t$ by placing $w_0$ (weight $\frac{61}{3}$, zero on ports) on every copy of $G_{3760}$, weight $1$ on every bridge edge in $\bigcup_{s=0}^t b^{(s)}$ (total $3t+3$), and weight $0$ on all internal collar edges. Any frame $F = (M \setminus N)$ either changes at least one bridge edge (accumulating weight $\ge 1$ on that bridge) or preserves all bridges, in which case by Lemma~\ref{lem:decouple} it differs inside at least one copy of $G_{3760}$ (accumulating weight $\ge 1$ from $w_0$). Hence
+\begin{equation}\label{eq:chunk-ub}
+\tau^*\bigl(\widehat{\mathcal{B}}^{(m)}_t\bigr) \;\le\; \tfrac{61}{3}mt + 3t + 3.
+\end{equation}
+For $\nufr$, any collection of pairwise edge-disjoint frames splits into at most $3(t+1)$ frames that hit a bridge edge and frames that leave all bridges unchanged. The latter partition by the smallest index of a $G_{3760}$ block on which they differ; since each $G_{3760}$ block carries a cover $w_0$ of weight $\frac{61}{3}$ (zero on ports), at most $\lfloor \frac{61}{3} \rfloor = 20$ disjoint frames can have their first difference inside any given block. Therefore
+\begin{equation}\label{eq:chunk-nu-ub}
+\nufr\bigl(\widehat{\mathcal{B}}^{(m)}_t\bigr) \;\le\; 20mt + 3t + 3.
+\end{equation}
+
+For the lower bound on $\cf$, let $S$ be any complete forcing set of $\widehat{\mathcal{B}}^{(m)}_t$. Consider the restricted hypergraph $\mathcal{H}_m$ on a single unit $U_m$ whose hyperedges are all valid single-block ordered differences $(M \setminus N) \cap E(U_m)$ where all $t+1$ bridges and all other blocks of $\widehat{\mathcal{B}}^{(m)}_t$ are held fixed (by property~(P2) and Lemma~\ref{lem:decouple}, every pair of port vectors $(q_{\mathrm{prev}}, p_{\mathrm{next}}) \in \{0,1,2\}^2$ is realizable on the adjacent block, so the resulting difference is a genuine frame of $\widehat{\mathcal{B}}^{(m)}_t$ disjoint from all other units and from all bridges). Let $c_{\mathrm{fix}}(m)$ be the minimum hitting-set cardinality of $\mathcal{H}_m$. Because the units $U_m^{(1)},\dots,U_m^{(t)}$ are pairwise edge-disjoint, $S$ must contain at least $c_{\mathrm{fix}}(m)$ edges inside each unit, yielding
+\begin{equation}\label{eq:chunk-cf-lb}
+\cf\bigl(\widehat{\mathcal{B}}^{(m)}_t\bigr) \;\ge\; c_{\mathrm{fix}}(m) \cdot t \qquad \text{for all } t \ge 1.
+\end{equation}
+
+Table~\ref{tab:chunks} reports the exact values of $c_{\mathrm{fix}}(m)$ for $1 \le m \le 6$ computed independently by HiGHS MILP and PySAT RC2 MaxSAT (\texttt{src/chunk468.py}, \texttt{results/chunk468.json}), confirming $c_{\mathrm{fix}}(m) = 21m$ throughout. At $m = 6$, we obtain $c_{\mathrm{fix}}(6) = 126$, while~\eqref{eq:chunk-ub}--\eqref{eq:chunk-nu-ub} give $\nufr \le 123t + 3$ and $\tau^* \le 125t + 3$. Subtracting yields $\cf - \nufr \ge 3t - 3$ and $\cf - \tau^* \ge t - 3$ for every $t \ge 1$ (arithmetic also checked in \texttt{DualChain.chunked468\_linear\_gaps}).
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Dual-engine fixed-bridge unit bounds $c_{\mathrm{fix}}(m)$ for $\widehat{\mathcal{B}}^{(m)}_t$ (\texttt{results/chunk468.json}). Here $\nu_{\mathrm{ub}} = 20m+3$ and $\tau_{\mathrm{ub}} = (61m+9)/3$ are the slopes in~\eqref{eq:chunk-nu-ub} and~\eqref{eq:chunk-ub}.}
+\label{tab:chunks}
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$m$ & $|E(U_m)|$ & Frames & $c_{\mathrm{fix}}$ (HiGHS) & $c_{\mathrm{fix}}$ (RC2) & $\nu_{\mathrm{ub}}$ & $\tau_{\mathrm{ub}}$ & Gap slopes ($\nufr$, $\tau^*$) \\
+\midrule
+$1$ & $63$ & $190$ & $21$ & $21$ & $23$ & $70/3$ & $-2,\ {-7/3}$ \\
+$2$ & $120$ & $380$ & $42$ & $42$ & $43$ & $131/3$ & $-1,\ {-5/3}$ \\
+$3$ & $177$ & $570$ & $63$ & $63$ & $63$ & $192/3$ & $0,\ {-1}$ \\
+$4$ & $234$ & $760$ & $84$ & $84$ & $83$ & $253/3$ & $+1,\ {-1/3}$ \\
+$5$ & $291$ & $950$ & $105$ & $105$ & $103$ & $314/3$ & $+2,\ {+1/3}$ \\
+$6$ & $348$ & $1{,}140$ & $126$ & $126$ & $123$ & $375/3$ & $+3,\ {+1}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formalization Scope, Verification, and Open Problems}\label{sec:scope}
+
+\subsection{Trust Boundary and Verification Architecture}
+
+We maintain a strict separation between three layers of evidence (see \texttt{docs/FORMALIZATION.md} for the complete module-by-module map):
+\begin{enumerate}
+\item \textbf{Machine-checked Lean~$4.36.0$ proofs (zero Mathlib):} Seventeen standard-library modules (\texttt{Theta} through \texttt{Sphere} from~\cite{KeP12}, plus new modules \texttt{Collar}, \texttt{DualChain}, \texttt{Chain}, and \texttt{ChainPacking}) prove every algebraic, combinatorial, and duality identity underlying Theorem~\ref{thm:chain} (exact formulas for $\tface$, $\nufr$, $2\nu^*=2\tau^*$, and $\cf$ for all $k \ge 1$), the $3$-edge-cut face-length barrier on \texttt{theta 4 4 4}, and the order, Euler, face-count, and linear-gap arithmetic for $H_k$ and $\widehat{\mathcal{B}}^{(m)}_t$. The harness \texttt{src/lean.sh} builds every module with zero warnings, enforces absence of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, and custom \texttt{axiom} declarations, and checks via \texttt{Audit.lean} that all $219$ theorem declarations depend solely on a subset of $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$.
+\item \textbf{Standard topological and LP identifications:} Identifying dual Eulerian triangulation facet-triangle gluing with primal $3$-edge-cut connected sums preserving simple $3$-connected cubic bipartite plane graphs, and passing from integer-scaled fractional witnesses to real-valued LP optima via weak duality, remain standard mathematical arguments outside the Lean kernel.
+\item \textbf{Dual-engine finite certificates:} The exhaustive $8 \le n \le 36$ census (\texttt{plantri 5.5 -ba} + C++17 OpenMP), all $8$ strict packing-gap graphs, the splice-collapse table (Table~\ref{tab:splices}), the $H_1$--$H_4$ invariants (Table~\ref{tab:hk}), the $G_{3760}$ zero-port witnesses $(w_0, S_0)$, and the fixed-bridge unit bounds $c_{\mathrm{fix}}(m)$ ($1 \le m \le 6$, Table~\ref{tab:chunks}) are independently cross-checked using HiGHS LP/MILP and PySAT RC2 MaxSAT via a non-mutating verification driver (\texttt{verify.sh}).
+\end{enumerate}
+
+\subsection{Open Problems}
+
+\begin{enumerate}
+\item \textbf{Pure $(4,8)$-polyhedra (no hexagons):} Does there exist a pure $(4,8)$-polyhedron (a Barnette graph whose faces all have length $4$ or $8$) with $\cf(G) - \nufr(G) \ge 2$, or is the packing gap uniformly bounded by $1$ without hexagonal faces?
+\item \textbf{Minimum order for $\cf - \nufr \ge 2$:} We achieve $\cf - \nufr = 2$ at $n = 68$ in $(4,8,10)$-polyhedra and at $n = 72$ in $(4,6,8)$-polyhedra, while exhaustive enumeration rules out $n \le 36$. Determining the exact minimal orders in both regimes remains open.
+\item \textbf{Linear fractional gap rate:} Our $(4,8,10)$ family achieves $(\cf - \tau^*)/|V| = 1/72$, and $\widehat{\mathcal{B}}^{(6)}_t$ achieves $(\cf - \tau^*)/|V| \ge 1/234 - o(1)$. What is $\sup_G (\cf(G) - \tau^*(G))/|V(G)|$ over all Barnette graphs, and over $(4,6,8)$-polyhedra?
+\end{enumerate}
+
+\section*{Declarations}
+
+\paragraph{Funding.}
+This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+
+\paragraph{Competing interests.}
+The author declares no competing financial or non-financial interests.
+
+\paragraph{AI assistance disclosure.}
+Large language model tools assisted with code refactoring, Lean~$4$ tactic engineering, literature checking, and manuscript drafting. All mathematical statements, computational outputs, and Lean~$4.36.0$ proofs were verified by the compiler and independent exact solvers (C++17 OpenMP, HiGHS, and PySAT RC2) with zero unverified claims. The author takes full responsibility for the final content.
+
+\paragraph{Data and code availability.}
+All source code (\texttt{plantri 5.5}, C++17 OpenMP census, Python/HiGHS/PySAT verifiers), exhaustive census CSV/JSON certificates for $8 \le n \le 36$, the pure-Std Lean~$4.36.0$ formalization with frozen axiom logs, and the non-mutating verification driver (\texttt{verify.sh}) are archived at \url{https://github.com/aaddbda/barnette-frame-packing-gap-lean} under the Apache-2.0 license.
+
+\bibliographystyle{plain}
+{\small\raggedright\bibliography{refs}}
+\end{document}

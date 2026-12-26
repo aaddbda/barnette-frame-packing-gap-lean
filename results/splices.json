@@ -1,0 +1,466 @@
+{
+  "direct_3cut": [
+    {
+      "vertex_type": [
+        8,
+        8,
+        8
+      ],
+      "perm": [
+        0,
+        1,
+        2
+      ],
+      "n": 62,
+      "nu_fr": 37,
+      "tau_star": 37.5,
+      "cf": 38,
+      "gap_int": 1,
+      "gap_frac": 0.5
+    },
+    {
+      "vertex_type": [
+        8,
+        8,
+        8
+      ],
+      "perm": [
+        0,
+        2,
+        1
+      ],
+      "n": 62,
+      "nu_fr": 37,
+      "tau_star": 37.5,
+      "cf": 38,
+      "gap_int": 1,
+      "gap_frac": 0.5
+    },
+    {
+      "vertex_type": [
+        4,
+        8,
+        8
+      ],
+      "perm": [
+        0,
+        1,
+        2
+      ],
+      "n": 62,
+      "nu_fr": 36,
+      "tau_star": 36.0,
+      "cf": 36,
+      "gap_int": 0,
+      "gap_frac": 0.0
+    },
+    {
+      "vertex_type": [
+        4,
+        8,
+        8
+      ],
+      "perm": [
+        0,
+        2,
+        1
+      ],
+      "n": 62,
+      "nu_fr": 36,
+      "tau_star": 36.0,
+      "cf": 36,
+      "gap_int": 0,
+      "gap_frac": 0.0
+    },
+    {
+      "vertex_type": [
+        4,
+        4,
+        8
+      ],
+      "perm": [
+        0,
+        1,
+        2
+      ],
+      "n": 62,
+      "nu_fr": 36,
+      "tau_star": 36.0,
+      "cf": 36,
+      "gap_int": 0,
+      "gap_frac": 0.0
+    },
+    {
+      "vertex_type": [
+        4,
+        4,
+        8
+      ],
+      "perm": [
+        0,
+        2,
+        1
+      ],
+      "n": 62,
+      "nu_fr": 35,
+      "tau_star": 35.0,
+      "cf": 36,
+      "gap_int": 1,
+      "gap_frac": 1.0
+    }
+  ],
+  "q3_chain": [
+    {
+      "k": 1,
+      "n": 32,
+      "m": 48,
+      "tau_face": 18,
+      "nu_fr": 19,
+      "tau_star": 19.5,
+      "cf": 20,
+      "gap_int": 1,
+      "gap_frac": 0.5
+    },
+    {
+      "k": 2,
+      "n": 68,
+      "m": 102,
+      "tau_face": 36,
+      "nu_fr": 38,
+      "tau_star": 39.0,
+      "cf": 40,
+      "gap_int": 2,
+      "gap_frac": 1.0
+    },
+    {
+      "k": 3,
+      "n": 104,
+      "m": 156,
+      "tau_face": 54,
+      "nu_fr": 57,
+      "tau_star": 58.5,
+      "cf": 60,
+      "gap_int": 3,
+      "gap_frac": 1.5
+    },
+    {
+      "k": 4,
+      "n": 140,
+      "m": 210,
+      "tau_face": 72,
+      "nu_fr": 76,
+      "tau_star": 78.0,
+      "cf": 80,
+      "gap_int": 4,
+      "gap_frac": 2.0
+    }
+  ],
+  "pure468_chain": [
+    {
+      "k": 1,
+      "n": 34,
+      "m": 51,
+      "faces": {
+        "4": 8,
+        "6": 9,
+        "8": 2
+      },
+      "tau_face": 20,
+      "nu_fr": 20,
+      "tau_star": 20.333333,
+      "cf": 21,
+      "gap_int": 1,
+      "gap_frac": 0.666667
+    },
+    {
+      "k": 2,
+      "n": 72,
+      "m": 108,
+      "faces": {
+        "4": 16,
+        "6": 12,
+        "8": 10
+      },
+      "tau_face": 39,
+      "nu_fr": 40,
+      "tau_star": 40.4,
+      "cf": 42,
+      "gap_int": 2,
+      "gap_frac": 1.6
+    },
+    {
+      "k": 3,
+      "n": 110,
+      "m": 165,
+      "faces": {
+        "4": 24,
+        "6": 15,
+        "8": 18
+      },
+      "tau_face": 58,
+      "nu_fr": 60,
+      "tau_star": 60.555556,
+      "cf": 63,
+      "gap_int": 3,
+      "gap_frac": 2.444444
+    },
+    {
+      "k": 4,
+      "n": 148,
+      "m": 222,
+      "faces": {
+        "4": 32,
+        "6": 18,
+        "8": 26
+      },
+      "tau_face": 77,
+      "nu_fr": 80,
+      "tau_star": 80.7,
+      "cf": 84,
+      "gap_int": 4,
+      "gap_frac": 3.3
+    }
+  ],
+  "pure468_zero_port": {
+    "graph_id": 3760,
+    "n": 34,
+    "pm": 1200,
+    "v0": 28,
+    "v1": 9,
+    "v0_color": 0,
+    "v1_color": 1,
+    "v0_faces": [
+      6,
+      6,
+      6
+    ],
+    "v1_faces": [
+      6,
+      6,
+      6
+    ],
+    "lp_weight_x3_sum": 61,
+    "lp_weights_x3": [
+      1,
+      1,
+      2,
+      3,
+      2,
+      0,
+      0,
+      0,
+      1,
+      3,
+      2,
+      0,
+      1,
+      0,
+      2,
+      1,
+      2,
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      2,
+      3,
+      1,
+      1,
+      0,
+      0,
+      3,
+      1,
+      0,
+      0,
+      3,
+      3,
+      0,
+      3,
+      2,
+      0,
+      2,
+      0,
+      1,
+      3,
+      2,
+      1,
+      0,
+      0,
+      0,
+      3,
+      3,
+      0
+    ],
+    "cf_zero_port_size": 21,
+    "cf_zero_port_edges": [
+      0,
+      3,
+      4,
+      7,
+      9,
+      10,
+      14,
+      23,
+      24,
+      25,
+      26,
+      29,
+      30,
+      33,
+      34,
+      36,
+      41,
+      42,
+      44,
+      48,
+      49
+    ]
+  },
+  "direct_3cut_extra": [
+    {
+      "label": "G1566+G1566 at (4,10,10)",
+      "n": 62,
+      "nu_fr": 36,
+      "tau_star": 36.0,
+      "cf": 36,
+      "gap_int": 0
+    },
+    {
+      "label": "G3760+G3760 direct at (4,4,6)",
+      "n": 66,
+      "max_face": 10,
+      "faces": {
+        "4": 12,
+        "6": 18,
+        "8": 4,
+        "10": 1
+      },
+      "nu_fr": 37,
+      "tau_star": 37.0,
+      "cf": 38,
+      "gap_int": 1
+    }
+  ],
+  "c4_max8": [
+    {
+      "face_len": 4,
+      "split_dist": 2,
+      "n": 36,
+      "pm": 1806,
+      "faces": {
+        "4": 12,
+        "6": 2,
+        "8": 6
+      },
+      "nu_fr": 21,
+      "tau_star": 21.0,
+      "cf": 21,
+      "gap_int": 0
+    },
+    {
+      "face_len": 8,
+      "split_dist": 2,
+      "n": 36,
+      "pm": 1806,
+      "faces": {
+        "4": 12,
+        "6": 2,
+        "8": 6
+      },
+      "nu_fr": 21,
+      "tau_star": 21.0,
+      "cf": 21,
+      "gap_int": 0
+    },
+    {
+      "face_len": 8,
+      "split_dist": 4,
+      "n": 36,
+      "pm": 1571,
+      "faces": {
+        "4": 11,
+        "6": 4,
+        "8": 5
+      },
+      "nu_fr": 21,
+      "tau_star": 21.0,
+      "cf": 21,
+      "gap_int": 0
+    },
+    {
+      "face_len": 8,
+      "split_dist": 2,
+      "n": 36,
+      "pm": 1714,
+      "faces": {
+        "4": 12,
+        "6": 2,
+        "8": 6
+      },
+      "nu_fr": 21,
+      "tau_star": 21.0,
+      "cf": 21,
+      "gap_int": 0
+    }
+  ],
+  "pure48_4cut": [
+    {
+      "face_len": 4,
+      "split_dist": 2,
+      "flip": false,
+      "n": 64,
+      "pm": 380714,
+      "faces": {
+        "4": 20,
+        "8": 14
+      },
+      "tau_star_lb": 36.0,
+      "cf": 36,
+      "gap_frac_ub": 0.0
+    },
+    {
+      "face_len": 4,
+      "split_dist": 2,
+      "flip": true,
+      "n": 64,
+      "pm": 381778,
+      "faces": {
+        "4": 20,
+        "8": 14
+      },
+      "tau_star_lb": 37.0,
+      "cf": 37,
+      "gap_frac_ub": 0.0
+    },
+    {
+      "face_len": 8,
+      "split_dist": 4,
+      "flip": false,
+      "n": 64,
+      "pm": 280040,
+      "faces": {
+        "4": 20,
+        "8": 14
+      },
+      "tau_star_lb": 36.0,
+      "cf": 36,
+      "gap_frac_ub": 0.0
+    },
+    {
+      "face_len": 8,
+      "split_dist": 4,
+      "flip": true,
+      "n": 64,
+      "pm": 276677,
+      "faces": {
+        "4": 20,
+        "8": 14
+      },
+      "tau_star_lb": 36.0,
+      "cf": 36,
+      "gap_frac_ub": 0.0
+    }
+  ]
+}

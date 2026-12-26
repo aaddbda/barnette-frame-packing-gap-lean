@@ -1,0 +1,144 @@
+{
+  "gaps_verified": [
+    {
+      "source": "census_8_32.csv",
+      "id": 790,
+      "n": 32,
+      "pm": 876,
+      "faces": {
+        "4": 12,
+        "8": 6
+      },
+      "tau_face": 18,
+      "nu_fr": 19,
+      "tau_star": 19.5,
+      "cf": 20,
+      "gap_int": 1,
+      "gap_frac": 0.5
+    },
+    {
+      "source": "census_8_32.csv",
+      "id": 1566,
+      "n": 32,
+      "pm": 868,
+      "faces": {
+        "4": 12,
+        "6": 2,
+        "8": 2,
+        "10": 2
+      },
+      "tau_face": 18,
+      "nu_fr": 19,
+      "tau_star": 19.5,
+      "cf": 20,
+      "gap_int": 1,
+      "gap_frac": 0.5
+    },
+    {
+      "source": "census_34.csv",
+      "id": 2175,
+      "n": 34,
+      "pm": 1200,
+      "faces": {
+        "4": 9,
+        "6": 8,
+        "8": 1,
+        "10": 1
+      },
+      "tau_face": 20,
+      "nu_fr": 20,
+      "tau_star": 20.333333,
+      "cf": 21,
+      "gap_int": 1,
+      "gap_frac": 0.666667
+    },
+    {
+      "source": "census_34.csv",
+      "id": 3725,
+      "n": 34,
+      "pm": 1200,
+      "faces": {
+        "4": 10,
+        "6": 7,
+        "10": 2
+      },
+      "tau_face": 20,
+      "nu_fr": 20,
+      "tau_star": 20.333333,
+      "cf": 21,
+      "gap_int": 1,
+      "gap_frac": 0.666667
+    },
+    {
+      "source": "census_34.csv",
+      "id": 3760,
+      "n": 34,
+      "pm": 1200,
+      "faces": {
+        "4": 8,
+        "6": 9,
+        "8": 2
+      },
+      "tau_face": 20,
+      "nu_fr": 20,
+      "tau_star": 20.333333,
+      "cf": 21,
+      "gap_int": 1,
+      "gap_frac": 0.666667
+    },
+    {
+      "source": "census_36.csv",
+      "id": 35,
+      "n": 36,
+      "pm": 2134,
+      "faces": {
+        "4": 14,
+        "8": 4,
+        "10": 2
+      },
+      "tau_face": 21,
+      "nu_fr": 22,
+      "tau_star": 22.5,
+      "cf": 23,
+      "gap_int": 1,
+      "gap_frac": 0.5
+    },
+    {
+      "source": "census_36.csv",
+      "id": 7034,
+      "n": 36,
+      "pm": 2114,
+      "faces": {
+        "4": 14,
+        "6": 1,
+        "8": 3,
+        "10": 1,
+        "12": 1
+      },
+      "tau_face": 21,
+      "nu_fr": 22,
+      "tau_star": 22.5,
+      "cf": 23,
+      "gap_int": 1,
+      "gap_frac": 0.5
+    },
+    {
+      "source": "census_36.csv",
+      "id": 7327,
+      "n": 36,
+      "pm": 2104,
+      "faces": {
+        "4": 14,
+        "6": 2,
+        "10": 4
+      },
+      "tau_face": 21,
+      "nu_fr": 22,
+      "tau_star": 22.5,
+      "cf": 23,
+      "gap_int": 1,
+      "gap_frac": 0.5
+    }
+  ],
+  "chunks_verified": 6
+}

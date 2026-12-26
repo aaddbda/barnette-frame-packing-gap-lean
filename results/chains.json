@@ -1,0 +1,282 @@
+[
+  {
+    "parameters": [
+      [
+        2,
+        2,
+        2
+      ]
+    ],
+    "k": 1,
+    "P": 6,
+    "n": 32,
+    "m": 48,
+    "F": 18,
+    "face_counts": {
+      "4": 12,
+      "8": 6
+    },
+    "max_face": 8,
+    "tau_face_formula": 18,
+    "nu_fr_formula": 19,
+    "two_tau_star_formula": 39,
+    "cf_formula": 20,
+    "gap_int": 1,
+    "gap_frac_half_units": 1
+  },
+  {
+    "parameters": [
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        2
+      ]
+    ],
+    "k": 2,
+    "P": 12,
+    "n": 68,
+    "m": 102,
+    "F": 36,
+    "face_counts": {
+      "4": 24,
+      "8": 6,
+      "10": 6
+    },
+    "max_face": 10,
+    "tau_face_formula": 36,
+    "nu_fr_formula": 38,
+    "two_tau_star_formula": 78,
+    "cf_formula": 40,
+    "gap_int": 2,
+    "gap_frac_half_units": 2
+  },
+  {
+    "parameters": [
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        2
+      ]
+    ],
+    "k": 3,
+    "P": 18,
+    "n": 104,
+    "m": 156,
+    "F": 54,
+    "face_counts": {
+      "4": 36,
+      "8": 6,
+      "10": 12
+    },
+    "max_face": 10,
+    "tau_face_formula": 54,
+    "nu_fr_formula": 57,
+    "two_tau_star_formula": 117,
+    "cf_formula": 60,
+    "gap_int": 3,
+    "gap_frac_half_units": 3
+  },
+  {
+    "parameters": [
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        2
+      ]
+    ],
+    "k": 4,
+    "P": 24,
+    "n": 140,
+    "m": 210,
+    "F": 72,
+    "face_counts": {
+      "4": 48,
+      "8": 6,
+      "10": 18
+    },
+    "max_face": 10,
+    "tau_face_formula": 72,
+    "nu_fr_formula": 76,
+    "two_tau_star_formula": 156,
+    "cf_formula": 80,
+    "gap_int": 4,
+    "gap_frac_half_units": 4
+  },
+  {
+    "parameters": [
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        2
+      ]
+    ],
+    "k": 5,
+    "P": 30,
+    "n": 176,
+    "m": 264,
+    "F": 90,
+    "face_counts": {
+      "4": 60,
+      "8": 6,
+      "10": 24
+    },
+    "max_face": 10,
+    "tau_face_formula": 90,
+    "nu_fr_formula": 95,
+    "two_tau_star_formula": 195,
+    "cf_formula": 100,
+    "gap_int": 5,
+    "gap_frac_half_units": 5
+  },
+  {
+    "parameters": [
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        3,
+        2,
+        2
+      ]
+    ],
+    "k": 2,
+    "P": 13,
+    "n": 72,
+    "m": 108,
+    "F": 38,
+    "face_counts": {
+      "4": 26,
+      "8": 5,
+      "10": 6,
+      "12": 1
+    },
+    "max_face": 12,
+    "tau_face_formula": 39,
+    "nu_fr_formula": 41,
+    "two_tau_star_formula": 84,
+    "cf_formula": 43,
+    "gap_int": 2,
+    "gap_frac_half_units": 2
+  },
+  {
+    "parameters": [
+      [
+        2,
+        3,
+        2
+      ],
+      [
+        2,
+        2,
+        3
+      ]
+    ],
+    "k": 2,
+    "P": 14,
+    "n": 76,
+    "m": 114,
+    "F": 40,
+    "face_counts": {
+      "4": 28,
+      "8": 4,
+      "10": 6,
+      "12": 2
+    },
+    "max_face": 12,
+    "tau_face_formula": 42,
+    "nu_fr_formula": 44,
+    "two_tau_star_formula": 90,
+    "cf_formula": 46,
+    "gap_int": 2,
+    "gap_frac_half_units": 2
+  },
+  {
+    "parameters": [
+      [
+        3,
+        2,
+        2
+      ],
+      [
+        2,
+        3,
+        2
+      ],
+      [
+        2,
+        2,
+        3
+      ]
+    ],
+    "k": 3,
+    "P": 21,
+    "n": 116,
+    "m": 174,
+    "F": 60,
+    "face_counts": {
+      "4": 42,
+      "8": 4,
+      "10": 10,
+      "12": 4
+    },
+    "max_face": 12,
+    "tau_face_formula": 63,
+    "nu_fr_formula": 66,
+    "two_tau_star_formula": 135,
+    "cf_formula": 69,
+    "gap_int": 3,
+    "gap_frac_half_units": 3
+  }
+]
